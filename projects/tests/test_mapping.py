@@ -18,8 +18,16 @@ class MappingTest(unittest.TestCase):
     def write(self, data):
         self.path.write_text(json.dumps(data), encoding='utf-8')
 
-    def test_default_mapping(self):
-        self.assertEqual(set(self.mapping), {'APU000072610', 'CAPG2211S'})
+    def test_default_mapping(self):  
+        self.assertEqual(set(self.mapping), {
+            'APU000072610',
+            'CAPG2211S',
+            'CAPUTLG2211S',
+            'TLPWRCONS',
+            'PRPWRCONS',
+            'PBPWRCONS',
+            'IPG22112S',
+        })
         self.assertEqual(self.mapping['CAPG2211S']['metric_code'], 'utility_capacity')
         self.assertEqual(self.mapping['APU000072610']['category_code'], 'price')
         for entry in self.mapping.values():

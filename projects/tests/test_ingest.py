@@ -278,24 +278,61 @@ class IsolatedPostgresTest(unittest.TestCase):
 
     def test_multiple_configured_series_share_source_without_duplicates(self):
         self.install()
+
         with patch('src.ingest.get_connection', side_effect=self.connect), \
-             patch('src.ingest.get_series_metadata',
-                   side_effect=lambda series_id: dict(METADATA, id=series_id)), \
-             patch('src.ingest.get_series_observations', return_value=pd.DataFrame(RAW)), \
-             redirect_stdout(io.StringIO()):
+            patch('src.ingest.get_series_metadata',
+                side_effect=lambda series_id: dict(METADATA, id=series_id)), \
+            patch('src.ingest.get_series_observations',
+                return_value=pd.DataFrame(RAW)), \
+            redirect_stdout(io.StringIO()):
+
             for _ in range(2):
                 for series_id in self.mapping:
                     ingest_series(series_id, self.mapping)
+
         with self.connect() as conn:
-            expected = {'category': 2, 'metric': 2, 'source': 1,
-                        'series': 2, 'observations': 4}
+
+            expected = {
+                'category': len({
+                    entry['category_code']
+                    for entry in self.mapping.values()
+                }),
+                'metric': len({
+                    entry['metric_code']
+                    for entry in self.mapping.values()
+                }),
+                'source': 1,
+                'series': len(self.mapping),
+                'observations': len(self.mapping) * len(RAW)
+            }
+
             for table, count in expected.items():
-                self.assertEqual(conn.execute(f'SELECT count(*) FROM {table}').fetchone()[0], count)
-            self.assertEqual(conn.execute("""SELECT t.series_id, c.category_code, m.metric_code
-                FROM series t JOIN metric m USING (metric_id)
-                JOIN category c USING (category_id) ORDER BY t.series_id""").fetchall(),
-                [('APU000072610', 'price', 'electricity_price'),
-                 ('CAPG2211S', 'capacity', 'utility_capacity')])
+                self.assertEqual(
+                    conn.execute(
+                        f'SELECT count(*) FROM {table}'
+                    ).fetchone()[0],
+                    count
+                )
+
+            expected_relationships = sorted(
+                (
+                    series_id,
+                    entry['category_code'],
+                    entry['metric_code']
+                )
+                for series_id, entry in self.mapping.items()
+            )
+
+            self.assertEqual(
+                conn.execute("""
+                    SELECT t.series_id, c.category_code, m.metric_code
+                    FROM series t
+                    JOIN metric m USING (metric_id)
+                    JOIN category c USING (category_id)
+                    ORDER BY t.series_id
+                """).fetchall(),
+                expected_relationships
+            )
 
     def test_reingestion_updates_metadata_and_values(self):
         self.install()
