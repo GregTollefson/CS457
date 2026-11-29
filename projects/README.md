@@ -1,9 +1,11 @@
 # CS457 — FRED Energy Research Database
 
+**Developer:** Greg Tollefson 
+**GitHub:** https://github.com/GregTollefson/CS457
 **Final project submission:** November 30, 2026  
 **Database:** PostgreSQL 16  
 **Application:** Python 3.12 / Streamlit  
-**Data source:** Federal Reserve Economic Data (FRED)
+**External Data source:** Federal Reserve Economic Data (FRED)
 
 ## 1. Project overview
 
@@ -60,9 +62,9 @@ When prompted:
 
 1. Enter a new local password of your choosing for `fred_user`.
 2. Enter the same password again to confirm it.
-3. Remember this password. You will use it in the `.env` configuration file in Step 3 and when restoring the database in Step 4.
+3. **Remember this password**. You will use it in the `.env` configuration file in Step 3 and when restoring the database in Step 4.
 
-This is a password for the new PostgreSQL role, not the project author's password or your Linux administrator password. The application role does not require PostgreSQL superuser privileges.
+This is a one-off password for the new PostgreSQL role for the purpose of testing this project, not the project author's password or your Linux administrator password. The application role does not require PostgreSQL superuser privileges.
 
 Next, create an empty database owned by `fred_user`:
 
@@ -99,7 +101,7 @@ Edit the `.env` file as follows:
 1. Replace `your_password_here` on the `DB_PASSWORD` line with the actual PostgreSQL password you selected for `fred_user` in Step 2. Do not change the variable name `DB_PASSWORD`.
 2. Leave `FRED_API_KEY=` blank. A FRED API key is not required for grading because the submission includes a populated database.
 3. Leave all other settings unchanged if you followed the default database setup. If you selected a different database name, username, host, or port, enter the corresponding values.
-4. Save the file in Nano by pressing `Ctrl+O`, then `Enter`, and exit by pressing `Ctrl+X`.
+4. If using Nano, save the file by pressing `Ctrl+O`, then `Enter`, and exit by pressing `Ctrl+X`.
 
 Keep `.env` local and do not share or commit it. The supplied `.env.example` template contains placeholders only and does not need to be edited.
 
@@ -241,8 +243,8 @@ project/
 │   └── fred_db.dump
 ├── docs/
 │   ├── DesignDoc.md
-│   ├── ImplementationStatus.md
 │   └── UML.md
+│   └── electricity_analysis.pdf
 ├── sql/
 │   ├── schema.sql
 │   ├── queries_4_demo.sql
@@ -263,7 +265,6 @@ Further documentation:
 
 - [Design document](docs/DesignDoc.md): system architecture, relational schema, ERD, functional dependencies and 3NF justification.
 - [UML diagram](docs/UML.md): complete five-table relational diagram and cardinalities.
-- [Implementation status](docs/ImplementationStatus.md): development milestones, testing history and technical details.
 - [Source repository](https://github.com/GregTollefson/CS457): development history; repository access is not required to grade the ZIP submission.
 
 ## 8. Optional: Refresh data from FRED
@@ -288,8 +289,6 @@ The `config/series_mapping.json` file defines the research classifications. New 
 
 The SQL schema and migration files are included for design inspection and future maintenance. For a brand-new database built from FRED instead of the snapshot, initialize the base schema with `python -m src.init_db`, ingest the configured series, and install `sql/views/electricity_research_monthly.sql` using `psql`. The historical migration is intended only for upgrading the original two-table prototype.
 
-Optional R-based statistical analysis can access the same PostgreSQL view using DBI and RPostgres. R is not required for the CS457 application or its evaluation.
-
 ## 9. Troubleshooting
 
 | Problem | Suggested check |
@@ -306,3 +305,19 @@ If connection settings are also defined in the shell environment, they can take 
 ## 10. Data source
 
 Data was retrieved from [Federal Reserve Economic Data (FRED)](https://fred.stlouisfed.org/), provided by the Federal Reserve Bank of St. Louis. The database retains original FRED series identifiers and metadata for reference. The submitted snapshot represents the data available in the development database at the time of export.
+
+## 11. Future Work 
+
+### Statistical Analysis
+
+The database provides a foundation for more advanced statistical research using R. An example of this work is included in `docs/electricity_analysis.pdf`, which demonstrates the use of PostgreSQL data for investigating relationships between electricity prices, utility capacity, capacity utilization, and infrastructure investment.
+
+This analysis illustrates potential future applications of the database and is supplementary to the core CS457 project. R is not required to install, run, or evaluate the submitted application.
+
+### Integration of Additional Data Sources 
+
+The relational database was designed to support expansion beyond Federal Reserve Economic Data (FRED). One potential extension is the integration of data from the U.S. Energy Information Administration (EIA), which provides information on electricity generation, consumption, fuel costs, generating capacity, and regional energy markets.
+
+The existing category, metric, and source relations provide a flexible framework for incorporating additional economic and energy-related datasets. Supporting EIA would involve extending the Python API adapter, extending the series mapping configuration, and integrating the retrieved data into the existing ingestion pipeline. Additional SQL views and Streamlit visualizations would then be developed to support new research objectives.
+
+The normalized database design minimizes the need for structural changes when incorporating additional numeric time-series data.  Ultimately, the application could evolve into a broader energy research platform that combines information from multiple data providers within a common relational database, supporting both interactive exploration and advanced statistical analysis.
