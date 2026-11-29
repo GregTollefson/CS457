@@ -24,4 +24,12 @@ projects/FredPOC/
 MySQL
 projects/backups
 
+# Allow configuration template
+!projects/.env.example
 
+# Exclude database dumps and generated logs
+projects/data/*.dump
+projects/streamlit.log
+
+# Exclued internal development docs
+projects/docs/ImplementationStatus.md

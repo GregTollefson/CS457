@@ -73,4 +73,4 @@ series ||--o{ observations : contains
 - Series to observations: each observation references exactly one series; a series may have zero or more observations. The composite primary key prevents duplicate series/date pairs; deleting a series cascades to its observations.
 - The three integer surrogate primary keys use PostgreSQL identity columns; series IDs are external identifiers, and missing numerical values are stored as SQL NULL.
 
-See [DesignDoc.md](DesignDoc.md) for the Mermaid ERD, functional dependencies and 3NF justification. See [ImplementationStatus.md](ImplementationStatus.md) for the current application status.
+See [DesignDoc.md](DesignDoc.md) for the Mermaid ERD, functional dependencies and 3NF justification.
