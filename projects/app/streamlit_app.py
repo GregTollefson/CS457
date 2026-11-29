@@ -49,6 +49,7 @@ st.subheader(metric_name)
 
 chart_data = df.dropna(subset=["value"])
 
+
 if not chart_data.empty:
     fig = px.line(
         chart_data,

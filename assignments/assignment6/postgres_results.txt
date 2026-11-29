@@ -1,0 +1,67 @@
+ model 
+-------
+  1005
+  1006
+  1013
+(3 rows)
+
+   country   
+-------------
+ Taiwan
+ USA
+ Canada
+ South Korea
+ Japan
+(5 rows)
+
+ model | price 
+-------+-------
+  2007 |  1429
+  1004 |   649
+  1005 |   630
+  1006 |  1049
+(4 rows)
+
+ model 
+-------
+  3003
+  3007
+(2 rows)
+
+ maker 
+-------
+ F
+ G
+(2 rows)
+
+ hd  
+-----
+  80
+ 160
+ 250
+(3 rows)
+
+ model1 | model2 
+--------+--------
+   1004 |   1012
+(1 row)
+
+ maker 
+-------
+ B
+ E
+(2 rows)
+
+ maker 
+-------
+ B
+(1 row)
+
+ maker 
+-------
+ A
+ B
+ D
+ E
+(4 rows)
+
