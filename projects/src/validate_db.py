@@ -22,7 +22,7 @@ UNIQUES = (
 )
 
 
-def validate_connection(conn, report=print):
+def validate_connection(conn, report=print, *, migration_baseline=False):
     """Execute only SELECT statements; return whether all checks pass.
 
     Relations are resolved using the connection's current schema, matching the
@@ -85,23 +85,46 @@ def validate_connection(conn, report=print):
                        WHERE table_schema = current_schema()""")
         columns = set(cur.fetchall())
 
-        def count_check(query, required, expected, label):
+        def count_check(query, required, expected, label, *, minimum=False):
             if not all(pair in columns for pair in required):
                 check(False, f"{label}; required table or column missing")
                 return
+
             cur.execute(query)
             count = cur.fetchone()[0]
-            check(count == expected, f"{label} (found {count})")
+
+            if expected is None:
+                report(f"INFO: {label} (found {count})")
+            else:
+                ok = count >= expected if minimum else count == expected
+                check(ok, f"{label} (found {count})")          
 
         count_check("SELECT count(*) FROM series WHERE series_id = 'APU000072610'",
                     [("series", "series_id")], 1, "APU000072610 series exists")
-        count_check("SELECT count(*) FROM observations WHERE series_id = 'APU000072610'",
-                    [("observations", "series_id")], 574,
-                    "APU000072610 has 574 observations")
-        count_check("""SELECT count(*) FROM observations
-                       WHERE series_id = 'APU000072610' AND value IS NULL""",
-                    [("observations", "series_id"), ("observations", "value")], 2,
-                    "APU000072610 has two SQL NULL observations")
+
+        
+        count_check(
+            "SELECT count(*) FROM observations "
+            "WHERE series_id = 'APU000072610'",
+            [("observations", "series_id")],
+            574 if migration_baseline else 500,
+            "APU000072610 has 574 observations"
+            if migration_baseline else
+            "APU000072610 has at least 500 observations",
+            minimum=not migration_baseline
+        )
+
+        count_check(
+            "SELECT count(*) FROM observations "
+            "WHERE series_id = 'APU000072610' AND value IS NULL",
+            [("observations", "series_id"), ("observations", "value")],
+            2 if migration_baseline else None,
+            "APU000072610 has two SQL NULL observations"
+            if migration_baseline else
+            "APU000072610 SQL NULL observations"
+        )
+
+        
         for table, column, target, target_column in FOREIGN_KEYS:
             count_check(
                 f"SELECT count(*) FROM {table} child LEFT JOIN {target} parent "

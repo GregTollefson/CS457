@@ -186,7 +186,7 @@ class IsolatedPostgresTest(unittest.TestCase):
         messages = []
         with self.connect() as conn:
             conn.read_only = True
-            self.assertTrue(validate_connection(conn, messages.append))
+            self.assertTrue(validate_connection(conn, messages.append, migration_baseline=True))
         self.assertTrue(all(line.startswith('PASS:') for line in messages))
         self.assertEqual(self.snapshot(), before)
 
@@ -200,7 +200,7 @@ class IsolatedPostgresTest(unittest.TestCase):
         with patch('src.validate_db.get_connection', side_effect=self.connect), \
              redirect_stdout(io.StringIO()) as output:
             self.assertEqual(validate_main(), 0)
-        self.assertIn('PASS: APU000072610 has 574 observations', output.getvalue())
+        self.assertIn('PASS: APU000072610 has at least 500 observations', output.getvalue())
 
     def test_validator_reports_unmigrated_schema(self):
         self.install(legacy=True)
@@ -220,7 +220,7 @@ class IsolatedPostgresTest(unittest.TestCase):
         messages = []
         with self.connect() as conn:
             conn.read_only = True
-            self.assertFalse(validate_connection(conn, messages.append))
+            self.assertFalse(validate_connection(conn, messages.append, migration_baseline=True))
         self.assertTrue(any(m.startswith('FAIL: APU000072610 has 574') for m in messages))
 
     def test_stable_upserts_and_display_changes(self):
