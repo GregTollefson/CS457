@@ -135,6 +135,8 @@ python -m unittest discover -s tests
 
 The suite covers mapping validation, mocked FRED HTTP responses, pre-transaction retrieval, migration preservation, clean schema, upserts, rollback, duplicate prevention, SQL NULL storage and validator behavior. The configured connection test requires local PostgreSQL; disposable-cluster tests need PostgreSQL server binaries and may skip if unavailable. There are no dedicated Streamlit tests in the repository.
 
+**Regression identified by source inspection:** `tests/test_mapping.py::test_default_mapping` asserts that the configured IDs are exactly `APU000072610` and `CAPG2211S`. The current mapping contains seven IDs, so this assertion is expected to fail until the test is updated to reflect the expanded configuration. The historical 24-test pass must not be interpreted as a current pass.
+
 **Important:** `src.validate_db.py` still checks for exactly 574 electricity-price observations and two NULLs, the original migration preservation baseline. This is valid for its historical fixture, but the live series was subsequently reported at 575 rows. Do not treat a count mismatch after a legitimate refresh as evidence of corruption. Review the validator for final live-data validation; use the read-only demo queries to inspect actual counts and coverage.
 
 ## 7. Milestone 6 — remaining submission work
@@ -144,6 +146,7 @@ The suite covers mapping validation, mocked FRED HTTP responses, pre-transaction
 - [ ] Confirm professor's required submission format and database distribution method.
 - [ ] Populate and verify `requirements.txt` (currently empty).
 - [ ] Review/update the fixed-count migration validator for current live data; preserve the historical test fixture.
+- [ ] Update the two-series default-mapping test to reflect all seven configured IDs.
 - [ ] Run the complete test suite and record current results and any skips.
 - [ ] Run `sql/queries_4_demo.sql` against the final database; record counts, missing values and integrity results for all seven series.
 - [ ] Smoke-test all metric selections, units, date filtering and query-results table.
